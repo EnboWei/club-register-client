@@ -119,8 +119,9 @@ export default {
       try {
         const order = await load('/orders', 'POST', { ...input, reference: this.pending.reference });
         if (order.state !== 'booked') {
-          const { lesson, seats } = this.basket[0];
-          await load(`/lessons/${encodeURIComponent(lesson._id)}`, 'PUT', { reference: order.reference, space: lesson.space - seats });
+          for (const { lesson, seats } of this.basket) {
+            await load(`/lessons/${encodeURIComponent(lesson._id)}`, 'PUT', { reference: order.reference, space: Math.max(0, lesson.space - seats) });
+          }
         }
         this.complete = true;
         this.selections = [];
